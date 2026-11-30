@@ -59,3 +59,9 @@ Criterion: device names equal; means equal to two decimals.
 | API in Docker (`/predict`, rounded) | 174.00 | 209.94 | 254.77 |
 
 All three agree.
+
+## Example data
+
+`data/device_counts.csv` is a copy of the `3R-device-example` data. `data/device_counts_example2.csv` is a smaller synthetic dataset (seed `20260101`): three devices (`DEV-X`, `DEV-Y`, `DEV-Z`) over 30 days (2026-01-01 to 2026-01-30), with about 15% zero-count days.
+
+The library also provides `read_counts`, `summarize_devices`, `format_summaries` and `format_table` in `device_analysis.device_analysis`. They give per-device non-zero days, median and mean cycle. The command does not use them yet.
