@@ -2,7 +2,6 @@
 
 import csv
 import statistics
-from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
@@ -25,16 +24,6 @@ def mean_daily_count(path):
     return counts.groupby("device_id")["daily_count"].mean().to_dict()
 
 
-@dataclass(frozen=True)
-class DeviceSummary:
-    """Per-device statistics of the daily cycle count."""
-
-    device: str
-    nonzero_days: int
-    median_cycle: float
-    mean_cycle: float
-
-
 def read_counts(path):
     """Read a CSV with `device_id` and `daily_count` columns.
 
@@ -53,38 +42,43 @@ def read_counts(path):
 
 
 def summarize_devices(counts):
-    """Return one DeviceSummary per device, sorted by device name.
+    """Return one summary dict per device, sorted by device name.
 
-    Median and mean are taken over all days, including zero-count days.
+    Each dict has the keys in HEADER. Median and mean are taken over all
+    days, including zero-count days.
     """
     return [
-        DeviceSummary(
-            device=device,
-            nonzero_days=sum(1 for value in values if value != 0),
-            median_cycle=float(statistics.median(values)),
-            mean_cycle=float(statistics.mean(values)),
-        )
+        {
+            "device": device,
+            "nonzero_days": sum(1 for value in values if value != 0),
+            "median_cycle": float(statistics.median(values)),
+            "mean_cycle": float(statistics.mean(values)),
+        }
         for device, values in sorted(counts.items())
         if values
     ]
 
 
+def _cells(summary):
+    """Return a summary's values as text, in HEADER order."""
+    return (
+        summary["device"],
+        str(summary["nonzero_days"]),
+        f"{summary['median_cycle']:.2f}",
+        f"{summary['mean_cycle']:.2f}",
+    )
+
+
 def format_summaries(summaries):
     """Render summaries as tab-separated text with a header line."""
     lines = ["\t".join(HEADER)]
-    lines += [
-        f"{s.device}\t{s.nonzero_days}\t{s.median_cycle:.2f}\t{s.mean_cycle:.2f}"
-        for s in summaries
-    ]
+    lines += ["\t".join(_cells(summary)) for summary in summaries]
     return "\n".join(lines) + "\n"
 
 
 def format_table(summaries):
     """Render summaries as an aligned table for display on screen."""
-    rows = [HEADER] + [
-        (s.device, str(s.nonzero_days), f"{s.median_cycle:.2f}", f"{s.mean_cycle:.2f}")
-        for s in summaries
-    ]
+    rows = [HEADER] + [_cells(summary) for summary in summaries]
     widths = [max(len(row[i]) for row in rows) for i in range(len(HEADER))]
 
     def render(row):
