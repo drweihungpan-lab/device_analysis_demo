@@ -4,19 +4,64 @@
 #
 #    pip-compile setup.cfg
 #
+annotated-doc==0.0.6
+    # via fastapi
+annotated-types==0.8.0
+    # via pydantic
+anyio==4.16.0
+    # via
+    #   fastapi
+    #   starlette
 click==8.1.3
+    # via
+    #   device_analysis (setup.cfg)
+    #   uvicorn
+exceptiongroup==1.3.2
+    # via anyio
+fastapi==0.162.5
     # via device_analysis (setup.cfg)
+h11==0.16.0
+    # via uvicorn
+idna==3.20
+    # via anyio
 numpy==2.2.6
     # via pandas
+opentelemetry-api==1.45.2
+    # via fastapi
 pandas==2.3.3
     # via device_analysis (setup.cfg)
+pydantic==2.14.4
+    # via fastapi
+pydantic-core==2.50.5
+    # via pydantic
 python-dateutil==3.0.0
     # via pandas
+python-multipart==0.0.32
+    # via device_analysis (setup.cfg)
 pytz==2026.6
     # via pandas
 six==1.17.0
     # via python-dateutil
+starlette==1.7.0
+    # via fastapi
+typing-extensions==4.16.0
+    # via
+    #   anyio
+    #   exceptiongroup
+    #   fastapi
+    #   opentelemetry-api
+    #   pydantic
+    #   pydantic-core
+    #   starlette
+    #   typing-inspection
+    #   uvicorn
+typing-inspection==0.4.5
+    # via
+    #   fastapi
+    #   pydantic
 tzdata==2026.6
     # via
     #   pandas
     #   python-dateutil
+uvicorn==0.54.0
+    # via device_analysis (setup.cfg)
