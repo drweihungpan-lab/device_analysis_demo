@@ -11,5 +11,7 @@ def mean_daily_count(path):
     `path` may be a file path or an open file object.
     """
     counts = pd.read_csv(path)
+    if "daily_count" not in counts.columns:
+        raise ValueError("no daily_count column in the CSV")
     logger.debug("Read %d rows", len(counts))
     return counts.groupby("device_id")["daily_count"].mean().to_dict()

@@ -1,0 +1,5 @@
+device_id,date,daily_count
+DEV-A,2025-01-01,170
+DEV-A,2025-01-02,180
+DEV-B,2025-01-01,200
+DEV-B,2025-01-02,220
