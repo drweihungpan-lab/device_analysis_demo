@@ -1,4 +1,4 @@
-"""CLI script for the device_analysis package. This will be called on the command line"""
+"""CLI script for the device_analysis package, called on the command line"""
 
 import click
 
