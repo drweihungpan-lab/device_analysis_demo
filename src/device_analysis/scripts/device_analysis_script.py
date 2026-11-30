@@ -2,7 +2,7 @@
 
 import click
 
-from device_analysis.device_analysis import mean_daily_count
+from device_analysis.device_analysis import format_csv, read_counts, summarize_devices
 
 
 @click.command()
@@ -15,6 +15,5 @@ from device_analysis.device_analysis import mean_daily_count
 )
 @click.version_option()
 def device_analysis_cli(input_path):
-    """Print the mean daily_count per device. Referenced in setup.cfg"""
-    for device, mean in mean_daily_count(input_path).items():
-        click.echo(f"{device}  {mean:.2f}")
+    """Print device, mean, median and non-zero days as CSV. Referenced in setup.cfg"""
+    click.echo(format_csv(summarize_devices(read_counts(input_path))), nl=False)

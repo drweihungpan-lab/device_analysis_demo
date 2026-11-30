@@ -33,9 +33,10 @@ docker run --rm -v "$PWD/data:/data" <dockerhub-user>/device_analysis:0.2.0 --in
 Expected output:
 
 ```text
-DEV-A  174.00
-DEV-B  209.94
-DEV-C  254.77
+device,mean,median,nonzero_days
+DEV-A,174.00,179.00,352
+DEV-B,209.94,217.00,351
+DEV-C,254.77,260.00,357
 ```
 
 ## Run the app
