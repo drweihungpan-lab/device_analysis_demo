@@ -1,11 +1,4 @@
-AWS_REGION=us-east-1
-AWS_ACCOUNT_ID=123456789012
-AWS_ECR_URL=$(AWS_ACCOUNT_ID).dkr.ecr.$(AWS_REGION).amazonaws.com
-
-DOCKER_IMAGE_REPO=$(AWS_ECR_URL)/device_analysis
-
-CODE_ARTIFACT_REPO=python-packages
-CODE_ARTIFACT_DOMAIN=code-artifacts
+DOCKER_IMAGE_REPO=device_analysis
 
 .PHONY: clean
 clean:		## Clean up python build files
@@ -84,26 +77,6 @@ test-docker-lint:	## Check linting of Dockerfile using hadolint
 .PHONY: docker-test
 docker-test:	## Run the integration test on the built image
 	docker run -v $$PWD/tests:/usr/app/tests $(DOCKER_IMAGE_REPO):$(call get_current_version) --message=Hallo
-
-.PHONY: docker-login
-docker-login:	## Login in to AWS ECR - requires AWS credentials to be set
-	aws ecr get-login-password --region $(AWS_REGION) | docker login --username AWS --password-stdin $(AWS_ECR_URL)
-
-.PHONY: docker-push
-docker-push:	## Push docker image to AWS ECR - requires docker-login step
-	docker push $(DOCKER_IMAGE_REPO):$(call get_current_version)
-
-.PHONY: get-code-artifact-url
-get-code-artifact-url:
-	$(eval CODEARTIFACT_AUTH_TOKEN := $(shell aws codeartifact get-authorization-token --domain $(CODE_ARTIFACT_DOMAIN) --domain-owner $(AWS_ACCOUNT_ID) --query authorizationToken --output text))
-	$(eval CODEARTIFACT_URL := https://aws:$(CODEARTIFACT_AUTH_TOKEN)@$(CODE_ARTIFACT_DOMAIN)-$(AWS_ACCOUNT_ID).d.codeartifact.$(AWS_REGION).amazonaws.com/pypi/$(CODE_ARTIFACT_REPO)/simple/)
-
-.PHONY: code-artifact-read-access
-code-artifact-read-access: get-code-artifact-url	## Login in to AWS Code Artifact requires AWS credentials to be set
-	# This sets pip index url on a user level
-	@pip config set --user global.extra-index-url https://pypi.org/simple/
-	# This allows us to add the Code Artifact URL with temporary credentials as an extra index
-	@pip config set --user global.index-url $(CODEARTIFACT_URL) 
 
 help:		## Show this help.
 	@fgrep -h "##" $(MAKEFILE_LIST) | fgrep -v fgrep | sed -e 's/\\$$//' | sed -e 's/##//'
