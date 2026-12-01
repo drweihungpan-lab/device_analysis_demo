@@ -72,6 +72,10 @@ def test_mean_daily_count_rejects_missing_daily_count_column():
             ["DEV-A,2025-01-01,170", "DEV-B,2025-01-01,200"],
             {"DEV-A": [170], "DEV-B": [200]},
         ),
+        # same date twice is added together into one day
+        (["A,2025-01-01,10", "A,2025-01-01,20", "A,2025-01-02,30"], {"A": [30, 30]}),
+        # same date on different devices is not combined
+        (["A,2025-01-01,10", "B,2025-01-01,20"], {"A": [10], "B": [20]}),
     ],
 )
 def test_read_counts(rows, expected):
@@ -92,6 +96,8 @@ def test_read_counts_ignores_extra_columns():
         ("date,daily_count", "2025-01-01,4", "device_id"),
         # neither
         ("date", "2025-01-01", "device_id, daily_count"),
+        # no date
+        ("device_id,daily_count", "A,4", "date"),
     ],
 )
 def test_read_counts_rejects_missing_columns(header, row, missing):
@@ -154,6 +160,28 @@ def test_summarize_one_device(values, nonzero_days, median, mean):
 def test_summarize_one_device_rejects_non_numeric_values(values, bad_value):
     with pytest.raises(TypeError, match=f"device A.*{re.escape(repr(bad_value))}"):
         summarize_devices({"A": values})
+
+
+@pytest.mark.parametrize(
+    "rows, expected_nonzero_days",
+    [
+        # every date different, all non-zero
+        (["A,2025-01-01,10", "A,2025-01-02,20", "A,2025-01-03,30"], 3),
+        # zero days are not counted
+        (["A,2025-01-01,10", "A,2025-01-02,0", "A,2025-01-03,30"], 2),
+        # all zero
+        (["A,2025-01-01,0", "A,2025-01-02,0"], 0),
+        # same date twice: still one day
+        (["A,2025-01-01,10", "A,2025-01-01,20", "A,2025-01-02,30"], 2),
+        # same date three times: still one day
+        (["A,2025-01-01,5", "A,2025-01-01,5", "A,2025-01-01,5"], 1),
+        # repeated date next to a zero day
+        (["A,2025-01-01,10", "A,2025-01-01,10", "A,2025-01-02,0"], 1),
+    ],
+)
+def test_nonzero_days_counts_each_date_once(rows, expected_nonzero_days):
+    [result] = summarize_devices(read_counts(csv_input(*rows)))
+    assert result["nonzero_days"] == expected_nonzero_days
 
 
 def test_summarize_one_device_accepts_decimal_values():

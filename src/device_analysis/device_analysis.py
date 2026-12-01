@@ -8,7 +8,7 @@ import pandas as pd
 
 from .logger_config import logger
 
-REQUIRED_COLUMNS = ("device_id", "daily_count")
+REQUIRED_COLUMNS = ("device_id", "date", "daily_count")
 HEADER = ("device", "nonzero_days", "median_cycle", "mean_cycle")
 CSV_HEADER = ("device", "mean", "median", "nonzero_days")
 
@@ -26,10 +26,11 @@ def mean_daily_count(path):
 
 
 def read_counts(source):
-    """Read a CSV with `device_id` and `daily_count` columns.
+    """Read a CSV with `device_id`, `date` and `daily_count` columns.
 
     `source` may be a file path or an open text stream.
-    Returns {device_id: [daily_count, ...]} in file order.
+    Returns {device_id: [daily_count, ...]}, one value per date in file
+    order. Rows repeating a device's date are added into that date.
     """
     if hasattr(source, "read"):
         return _parse_counts(source, name="input")
@@ -43,9 +44,11 @@ def _parse_counts(handle, name):
     missing = [c for c in REQUIRED_COLUMNS if c not in (reader.fieldnames or [])]
     if missing:
         raise ValueError(f"{name} is missing column(s): {', '.join(missing)}")
-    counts = {}
+    per_date = {}  # {device_id: {date: total count}}, in file order
     for row in reader:
-        counts.setdefault(row["device_id"], []).append(int(row["daily_count"]))
+        dates = per_date.setdefault(row["device_id"], {})
+        dates[row["date"]] = dates.get(row["date"], 0) + int(row["daily_count"])
+    counts = {device: list(dates.values()) for device, dates in per_date.items()}
     logger.debug("Read %d device(s) from %s", len(counts), name)
     return counts
 
