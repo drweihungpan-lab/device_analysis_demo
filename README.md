@@ -45,9 +45,23 @@ DEV-C,254.77,260.00,357
 docker compose up --build
 ```
 
-Open <http://localhost:8501>, upload `3R-device-example/data/device_counts.csv`, and select **Send to backend**. The table shows the three means above. The API alone: `curl -F file=@3R-device-example/data/device_counts.csv http://127.0.0.1:8000/predict`.
+Open <http://localhost:8501>, upload `3R-device-example/data/device_counts.csv`, and select **Send to backend**. The table shows the three means above.
 
 A controlled fault: with `BACKEND_URL: http://backend:8001` the page says it could not connect to `http://backend:8001`, and `docker compose logs backend` shows no request at all.
+
+## Run the API alone
+
+```bash
+uvicorn device_analysis.api:app --port 8000
+```
+
+Open <http://127.0.0.1:8000/docs> (Swagger UI). For each check, open the row, select **Try it out**, then **Execute**:
+
+1. `GET /health` → `200`, `{"status": "ok"}`.
+2. `POST /predict` with `3R-device-example/data/device_counts.csv` → `200`, DEV-A 174.00, DEV-B 209.94, DEV-C 254.77.
+3. `POST /predict` with `3R-device-example/data/device_counts_bad.csv` → `422`, `device_counts_bad.csv: no daily_count column in the CSV`.
+
+`Ctrl+C` stops the server. Stop it before `docker compose up`: both use port 8000.
 
 ## Local versus Docker
 
